@@ -41,9 +41,25 @@ Each frame is sent twice with the same seq, so the converter drops the second on
 - Sleepy end device: configure/bind only succeeds while the wheel is being rotated.
 - The IEEE address changes after the FW update (placeholder → real EUI-64), so re-pair after updating.
 
-## TODO (from issue comments)
+## Configuration attributes (experimental)
 
-- Expose the 5 custom attributes for group↔channel mapping
-  ([Shelly docs](https://shelly-api-docs.shelly.cloud/docs-ble/Devices/BLU_ZB/blu_remote/#zigbee-custom-commands-and-attributes)).
-  Per ruifung: the custom-commands attribute is **uint8**, not uint16 as the docs say. FW 1.2.14 fixes
-  the remote ignoring these attributes and sending everything to group 0.
+The remote has 5 custom attributes in the Basic cluster
+([Shelly docs](https://shelly-api-docs.shelly.cloud/docs-ble/Devices/BLU_ZB/blu_remote/#zigbee-custom-commands-and-attributes)).
+They are exposed as config entities:
+
+| Z2M property       | Attribute | Type   | Meaning                                              |
+|--------------------|-----------|--------|------------------------------------------------------|
+| `group_channel_1`  | `0x8000`  | uint16 | Zigbee group the remote sends to on channel 1        |
+| `group_channel_2`  | `0x8001`  | uint16 | … channel 2                                          |
+| `group_channel_3`  | `0x8002`  | uint16 | … channel 3                                          |
+| `group_channel_4`  | `0x8003`  | uint16 | … channel 4                                          |
+| `custom_commands`  | `0x8004`  | uint8  | `ON`: manufacturer-specific commands (decoded into `action_N`), no group-cast. `OFF`: standard group-cast commands to the groups above |
+
+- Set or read them from the device's Exposes page, or over MQTT, e.g.
+  `zigbee2mqtt/<remote>/set {"group_channel_1": 101}` and `zigbee2mqtt/<remote>/get {"custom_commands": ""}`.
+- **Keep rotating the wheel while you set or read a value.** The remote is a sleepy end device.
+- The group mapping only works from **FW 1.2.14**. On 1.2.13 the remote sends every group-cast to group 0
+  (reported by ruifung in the issue).
+- `0x8004` is uint8. The Shelly docs once listed it as uint16.
+- The docs don't say whether the attributes need manufacturer code `0x1490`. The converter tries without it
+  first and falls back to `0x1490` on error. Whichever works is stored in the device meta and tried first next time.
