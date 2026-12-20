@@ -9,8 +9,13 @@ Upstream issue: https://github.com/Koenkk/zigbee2mqtt/issues/33662
 
 ```
 external_converters/
-  SBRC-005B-B.mjs   # copy to <z2m data>/external_converters/ and restart Z2M
+  SBRC-005B-B.mjs   # current version: copy to <z2m data>/external_converters/ and restart Z2M
+old/
+  SBRC-005B-B.mjs   # first version (as posted in the issue): action decoding only, no config attributes
 ```
+
+Use **only one** of the two files in Z2M's `external_converters/` folder. Both define the same device
+(same `fingerprint`), so loading both makes them override each other.
 
 ## Firmware compatibility
 
