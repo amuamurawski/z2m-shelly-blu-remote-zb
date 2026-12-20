@@ -158,6 +158,7 @@ export default {
             .withDescription('ON: manufacturer-specific commands with channel byte (decoded into action_N), no group-cast. OFF: standard group-cast commands to the groups above. Wake the remote while setting.'),
         e.action(actions),
         e.numeric('action_channel', ea.STATE).withValueMin(1).withValueMax(4).withDescription('Active remote channel (1-4)'),
+        e.numeric('action_group', ea.STATE).withDescription('Group ID of the action (older FW / custom_commands OFF; group 1-4 = channel by default)'),
         e.numeric('action_step_size', ea.STATE),
         e.numeric('action_rate', ea.STATE),
         e.numeric('action_level', ea.STATE),

@@ -12,6 +12,16 @@ external_converters/
   SBRC-005B-B.mjs   # copy to <z2m data>/external_converters/ and restart Z2M
 ```
 
+## Firmware compatibility
+
+| Firmware        | Buttons / wheel                                                   | Config attributes (`group_channel_N`, `custom_commands`) |
+|-----------------|-------------------------------------------------------------------|----------------------------------------------------------|
+| 0.0.1 / 1.2.12  | Same as the built-in definition: `on`, `off`, `brightness_step_*` + `action_group` (1–4 = channel), no `_N` suffix | Not supported. Reading or writing logs an error and has no effect |
+| 1.2.13          | `on_N`, `off_N`, `brightness_step_*_N` + `action_channel`          | Readable/writable, but the group mapping is ignored (everything goes to group 0) |
+| 1.2.14+         | Same as 1.2.13                                                     | Fully working                                            |
+
+The converter never reads these attributes on its own. Old firmware only logs an error if someone clicks refresh or set.
+
 ## Frame format (reverse-engineered)
 
 ```
